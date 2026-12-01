@@ -111,9 +111,3 @@ small negative step is a late record, not a wrap.
 Build the commands with `freetouch_cmd_haptic`, `freetouch_cmd_pair`, `freetouch_cmd_sleep` and the
 others, and write them to the port. Pairing results arrive as status code 6
 (`enum freetouch_pairing`). See [PROTOCOL.md](PROTOCOL.md) for the full command set.
-
-## Older firmware
-
-Firmware before 0x0300 sends no identity: it used one fixed radio address and a shared lab key. The
-library has no built-in key, so such a dongle's reports stay `FREETOUCH_RECORD_NO_KEY`. Update the
-dongle (docs/INSTALL.md) and pair its controllers again.
