@@ -9,7 +9,7 @@ void tusb_hal_nrf_power_event(uint32_t event);
 
 /* Reported as status code 5; bump on every release image. */
 #ifndef DM_FW_REV
-#define DM_FW_REV 0x0302u
+#define DM_FW_REV 0x0310u
 #endif
 #define LED (1u<<15)
 #define GPIO_SET REG(0x50000508u)
@@ -53,19 +53,34 @@ static volatile uint8_t haptic_repeat[2];
 static volatile uint8_t pair_requested;
 static volatile int32_t exposure_phase_target_us;
 static int32_t exposure_phase_us;
-/* 'Q'+n reply slot for the next pairing: 1..3 = 1000/1250/1500 us, 4 = 750 us. 0 picks by hand,
- * which gives two same-hand Touch the same slot; the controller stores it, the dongle does not. */
+/* 'Q'+n reply slot for the next pairing, 1..5 (times in slot_time_us). 0 picks by hand, which gives two
+ * same-hand Touch the same slot; the controller stores it, the dongle does not. */
 static volatile uint8_t pair_slot;
 /* 'U'+LE16 overrides the slot with a raw offset, since slots are only conventions.
  * Bounded so the reply ends before the RX window closes 60 us ahead of the next poll. */
 static volatile uint16_t pair_us;
 #define PAIR_US_MIN 400u
 #define PAIR_US_MAX 1620u
-#define SLOT_OFFSET_US(n) ((n)==4u?750u:750u+250u*(n))
-/* Reply ends measured at 1313/1563 us for the 1000/1250 slots (~1813 for 1500); split halfway. */
+/* Five reply times, 225 us apart: 650 us is the earliest measured at full rate, and the last
+ * reply ends ~1863, before the RX window closes. Slot numbers keep their old order (4 first) so a
+ * controller moved to the new times keeps its number. */
+#define SLOTS 5u
+static const uint16_t slot_time_us[SLOTS+1u]={0u,875u,1100u,1325u,650u,1550u};
+#define SLOT_OFFSET_US(n) (slot_time_us[(n)])
+/* A reply ends ~313 us after its time. Controllers still paired at the four old times (750, 1000,
+ * 1250, 1500 us) keep their numbers too, so the slots can be moved one controller at a time: a
+ * reply goes to the slot whose end, old or new, is nearest. */
+static const uint16_t slot_end_us[]  ={963u,1063u,1188u,1313u,1413u,1563u,1638u,1813u,1863u};
+static const uint8_t  slot_end_num[] ={4u,  4u,   1u,   1u,   2u,   2u,   3u,   3u,   5u};
 static unsigned reply_slot(uint32_t end_us)
 {
-    return end_us<1188u?4u:end_us<1438u?1u:end_us<1688u?2u:3u;
+    unsigned k, best=0;
+    uint32_t best_d=0xffffffffu;
+    for(k=0;k<sizeof slot_end_us/sizeof slot_end_us[0];k++) {
+        uint32_t d=end_us>slot_end_us[k]?end_us-slot_end_us[k]:slot_end_us[k]-end_us;
+        if(d<best_d) { best_d=d; best=k; }
+    }
+    return slot_end_num[best];
 }
 static uint8_t haptic_sid[2], haptic_amp[2];
 static uint16_t haptic_freq[2];
@@ -190,7 +205,7 @@ static void usb_service(void)
             hop_next=0; continue;
         }
         if(sleep_next) { (void)c; sleep_seq=SLEEP_SEQ_POLLS; sleep_next=0; continue; }
-        if(slot_next) { pair_slot=c<=4u?c:0u; pair_us=0; slot_next=0; continue; }
+        if(slot_next) { pair_slot=c<=SLOTS?c:0u; pair_us=0; slot_next=0; continue; }
         if(poll_next) { poll_mode=(uint8_t)(c&7u); poll_next=0; continue; }
         if(keep_next) { keepalive_on=c?1u:0u; if(c) keepalive_kick=1u; keep_next=0; continue; }
         if(us_pos>=0) {
@@ -785,7 +800,7 @@ static int pair_controller(void)
     dm_connect(tx);
     if(!transaction(0,0)) return 3;
     {
-        uint16_t slot_us=(uint16_t)(pair_us?pair_us:pair_slot?SLOT_OFFSET_US(pair_slot):device_type==2?1000u:1250u);
+        uint16_t slot_us=(uint16_t)(pair_us?pair_us:pair_slot?SLOT_OFFSET_US(pair_slot):SLOT_OFFSET_US(device_type==2?1u:2u));
         pair_us=0;
         dm_config(tx,peer,address,key,slot_us,1);
     }

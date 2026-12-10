@@ -30,22 +30,28 @@ pairing status records (docs/PROTOCOL.md).
 
 The dongle polls every 2 ms and each controller answers at its own fixed delay after the poll, its
 **reply slot**. Pairing writes that delay into the controller. Without one given, the dongle picks
-by hand: 1000 us for a left controller and 1250 us for a right one, so a plain pair of controllers
+by hand: 875 us for a left controller and 1100 us for a right one, so a plain pair of controllers
 needs nothing more.
 
-Two controllers of the **same hand** need different slots, or their replies collide. Give the
-second one its own delay when you pair it:
+Two controllers of the **same hand** need different slots, or their replies collide. Five fit, 225
+us apart:
 
-| Controller | Pair with |
-|---|---|
-| first left | `freetouch-cli pair` (1000 us) |
-| first right | `freetouch-cli pair` (1250 us) |
-| second left or right | `freetouch-cli pair 1500` |
-| fourth | `freetouch-cli pair 750` |
+| Slot | Controller | Pair with |
+|---|---|---|
+| 1 | first left | `freetouch-cli pair 875` |
+| 2 | first right | `freetouch-cli pair 1100` |
+| 3 | third | `freetouch-cli pair 1325` |
+| 4 | fourth | `freetouch-cli pair 650` |
+| 5 | fifth | `freetouch-cli pair 1550` |
 
-Delays from 400 to 1620 us are accepted; the four above are spaced so that every reply fits
-between polls with room to spare. Up to four controllers have been run together (two per hand, for
-full-body tracking).
+A controller takes a new delay only after it restarts: pull its battery once after pairing.
+
+Firmware before 0x0310 used four slots, 250 us apart (1000, 1250, 1500 and 750 us for slots 1-4).
+Controllers still paired at those times keep their slot numbers, so they can be moved one at a
+time, but an old time and a new one overlap on air: move them all before adding a fifth.
+
+Delays from 400 to 1620 us are accepted. Replies start late below about 650 us, and one must end
+before the dongle stops listening ahead of the next poll (about 1940 us; a reply takes about 320 us).
 
 Two controllers of one hand share the hand's radio session. They are told apart by their reply slot
 (every input record carries it), but a haptic command goes to the session, so it buzzes both.
