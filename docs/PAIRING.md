@@ -29,9 +29,8 @@ pairing status records (docs/PROTOCOL.md).
 ## Reply slots, and more than two controllers
 
 > **Experimental branch.** This firmware (0x0310) uses reply timings of its own, not the ones
-> Meta used. It has been run on one setup only (four CV1 Touch, full rate for a minute). Every
-> controller paired under older firmware has to be paired again at the new times. Stay on `main`
-> unless you want more than four controllers on one dongle.
+> Meta used. Every controller paired under older firmware has to be paired again at the new times.
+> Stay on `main` unless you want more than four controllers on one dongle.
 
 The dongle polls every 2 ms and each controller answers at its own fixed delay after the poll, its
 **reply slot**. Pairing writes that delay into the controller. Without one given, the dongle picks

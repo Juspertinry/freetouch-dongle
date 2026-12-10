@@ -3,9 +3,9 @@
 Use Oculus Rift CV1 Touch controllers without a Rift headset.
 
 > **This is the `experimental/five-controllers` branch.** Its firmware (0x0310) fits five
-> controllers on one dongle by giving them reply timings of its own, not the ones Meta used. It
-> has only been run on one setup, and every controller paired under the standard firmware must be
-> paired again. For one or two pairs of controllers, use `main` and its releases instead.
+> controllers on one dongle by giving them reply timings of its own, not the ones Meta used. Every
+> controller paired under the standard firmware must be paired again. For one or two pairs of
+> controllers, use `main` and its releases instead.
 
 The headset is normally what talks to the Touch controllers by radio and what tells the CV1
 sensors when to expose. The FreeTouch dongle does both jobs from a small nRF52840 board (a
@@ -34,9 +34,9 @@ on first boot and reports them to the host.
 ## Quick start
 
 1. Get a nice!nano (v2, nRF52840) or a board with the same Adafruit UF2 bootloader.
-2. Install the firmware: this branch has no release, so build `freetouch-dongle.uf2` (see
-   Building below), double-tap the board's reset and copy it onto the `NICENANO` drive that
-   appears. See [docs/INSTALL.md](docs/INSTALL.md).
+2. Install the firmware: double-tap the board's reset and copy the `.uf2` from this branch's
+   release (`v3.16-five-controllers`, not the latest one) onto the `NICENANO` drive that appears.
+   See [docs/INSTALL.md](docs/INSTALL.md).
 3. Pair each controller at its own reply time, `freetouch-cli pair 875` for the first and so on
    (the table is in [docs/PAIRING.md](docs/PAIRING.md)), then hold Menu+Y (left) or Oculus+B
    (right). Pull the controller's battery once afterwards so it takes the new time.
@@ -68,9 +68,8 @@ The firmware's third-party sources (TinyUSB, nrfx, CMSIS) are vendored in
 
 - CV1 Touch only (on their standard firmware). Not the Oculus Remote, Quest controllers or Rift S
   Touch.
-- Up to five controllers, in any mix of hands. Four have been run together at full rate on this
-  firmware; the fifth slot has not yet had a controller in it. Controllers of one hand share a
-  radio session, so a haptic command buzzes all of them.
+- Up to five controllers, in any mix of hands. Controllers of one hand share a radio session, so
+  a haptic command buzzes all of them.
 - The radio shares 2.4 GHz with Wi-Fi and Bluetooth. Plug the dongle into a USB 2.0 port or a short
   extension rather than next to a USB 3 port or hub, whose noise costs replies.
 - Pairing a controller to the dongle replaces its pairing with a headset. Pair it with the Oculus
