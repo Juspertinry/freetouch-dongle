@@ -1,6 +1,7 @@
 # FreeTouch dongle
 
 Use Oculus Rift CV1 Touch controllers without a Rift headset.
+Please note, this does not work with Meta's official application. You must integrate it into your own software.
 
 The headset is normally what talks to the Touch controllers by radio and what tells the CV1
 sensors when to expose. The FreeTouch dongle does both jobs from a small nRF52840 board (a
