@@ -38,15 +38,22 @@ by hand: 875 us for a left controller and 1100 us for a right one, so a plain pa
 needs nothing more.
 
 Two controllers of the **same hand** need different slots, or their replies collide. Five fit, 225
-us apart:
+us apart. With more than two controllers, pair every one at its time below, the first two included:
 
-| Slot | Controller | Pair with |
-|---|---|---|
-| 1 | first left | `freetouch-cli pair 875` |
-| 2 | first right | `freetouch-cli pair 1100` |
-| 3 | third | `freetouch-cli pair 1325` |
-| 4 | fourth | `freetouch-cli pair 650` |
-| 5 | fifth | `freetouch-cli pair 1550` |
+| Slot | Time | Controller | Pair with |
+|---|---|---|---|
+| 4 | 650 us | second left | `freetouch-cli pair 650` |
+| 1 | 875 us | first right | `freetouch-cli pair 875` |
+| 2 | 1100 us | first left | `freetouch-cli pair 1100` |
+| 3 | 1325 us | second right | `freetouch-cli pair 1325` |
+| 5 | 1550 us | third left | `freetouch-cli pair 1550` |
+
+In time order the hands alternate, and that matters: a configuration reply (a calibration read) is
+longer than an input report, and while the dongle takes one in it misses the start of the next
+slot's reply. Controllers of one hand all answer a read of that hand, so two of them in neighbouring
+slots lose the later one's replies, and its calibration cannot be read while the other is awake.
+Neighbours of the other hand only lose an input report now and then. Slots 1 and 2 are the first
+pair of hands, 3 and 4 the second, 5 the third: a host can tell units apart by slot number.
 
 A controller takes a new delay only after it restarts: pull its battery once after pairing.
 

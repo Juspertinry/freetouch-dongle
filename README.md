@@ -39,8 +39,8 @@ on first boot and reports them to the host.
 2. Install the firmware: double-tap the board's reset and copy the `.uf2` from this branch's
    release (`v3.16-five-controllers`, not the latest one) onto the `NICENANO` drive that appears.
    See [docs/INSTALL.md](docs/INSTALL.md).
-3. Pair each controller at its own reply time, `freetouch-cli pair 875` for the first and so on
-   (the table is in [docs/PAIRING.md](docs/PAIRING.md)), then hold Menu+Y (left) or Oculus+B
+3. Pair each controller at its own reply time, `freetouch-cli pair 1100` for the first left and so
+   on (the table is in [docs/PAIRING.md](docs/PAIRING.md); the hands alternate), then hold Menu+Y (left) or Oculus+B
    (right). Pull the controller's battery once afterwards so it takes the new time.
 4. Check them: `freetouch-cli monitor` shows each controller's report rate, signal and inputs.
 5. Use an app that supports the dongle, or add support to yours with
